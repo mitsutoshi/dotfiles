@@ -9,6 +9,10 @@
  ctrl+j: Down
  ctrl+k: Up
  ctrl+l: Right
+ ctrl+alt+u/i/o/j/l/m/,/.: Move mouse pointer
+ ctrl+alt+shift+u/i/o/j/l/m/,/.: Move mouse pointer faster
+ ctrl+alt+k: Left click
+ ctrl+alt+;: Right click
  left-command: Change input source to English
  right-command: Change input source to Japanese
 
@@ -48,6 +52,38 @@ remapKey({'ctrl', 'shift', 'cmd'}, 'h', keyCode('left', {'shift', 'cmd'}))
 remapKey({'ctrl', 'shift', 'cmd'}, 'j', keyCode('down', {'shift', 'cmd'}))
 remapKey({'ctrl', 'shift', 'cmd'}, 'k', keyCode('up', {'shift', 'cmd'}))
 remapKey({'ctrl', 'shift', 'cmd'}, 'l', keyCode('right', {'shift', 'cmd'}))
+
+
+-- Mouse controls (Ctrl + Option; add Shift for faster movement).
+local mouseModifiers = {'ctrl', 'alt'}
+local fastMouseModifiers = {'ctrl', 'alt', 'shift'}
+
+local function moveMouse(dx, dy, distance)
+   return function()
+      local position = hs.mouse.absolutePosition()
+      local scale = (dx ~= 0 and dy ~= 0) and distance / math.sqrt(2) or distance
+      hs.mouse.absolutePosition({x = position.x + dx * scale, y = position.y + dy * scale})
+   end
+end
+
+local directions = {
+   ['u'] = {-1, -1}, ['i'] = {0, -1}, ['o'] = {1, -1},
+   ['j'] = {-1,  0},                   ['l'] = {1,  0},
+   ['m'] = {-1,  1}, [','] = {0,  1}, ['.'] = {1,  1},
+}
+
+for key, direction in pairs(directions) do
+   remapKey(mouseModifiers, key, moveMouse(direction[1], direction[2], 10))
+   remapKey(fastMouseModifiers, key, moveMouse(direction[1], direction[2], 40))
+end
+
+hs.hotkey.bind(mouseModifiers, 'k', function()
+   hs.eventtap.leftClick(hs.mouse.absolutePosition())
+end)
+
+hs.hotkey.bind(mouseModifiers, ';', function()
+   hs.eventtap.rightClick(hs.mouse.absolutePosition())
+end)
 
 local prevKeyCode
 local escape = 0x35
